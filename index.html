@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reel Talk — Movie Picks</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --border: #2a2a2a;
+    --gold: #c9a84c;
+    --gold-dim: #7a6230;
+    --cream: #f0e6d3;
+    --muted: #666;
+    --red: #c0392b;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  header {
+    text-align: center;
+    padding: 3rem 0 2.5rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 3rem;
+    position: relative;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    bottom: -1px; left: 50%;
+    transform: translateX(-50%);
+    width: 80px; height: 2px;
+    background: var(--gold);
+  }
+
+  .eyebrow {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  h1 em { font-style: italic; color: var(--gold); }
+
+  .subtitle {
+    margin-top: 0.8rem;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .container { max-width: 760px; margin: 0 auto; }
+
+  /* CONFIG BANNER */
+  .config-banner {
+    background: #1a1000;
+    border: 1px solid var(--gold-dim);
+    border-left: 3px solid var(--gold);
+    padding: 1rem 1.4rem;
+    margin-bottom: 2rem;
+    font-size: 0.7rem;
+    line-height: 1.8;
+    color: #bba;
+  }
+
+  .config-banner strong { color: var(--gold); display: block; margin-bottom: 0.4rem; font-size: 0.72rem; }
+  .config-banner code {
+    background: #0d0d0d;
+    padding: 0.1rem 0.4rem;
+    color: var(--cream);
+    font-size: 0.68rem;
+  }
+
+  /* FORM */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 2rem 2.5rem;
+    margin-bottom: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .form-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px; height: 100%;
+    background: var(--gold);
+  }
+
+  .form-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 1.8rem;
+    color: var(--cream);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .field { display: flex; flex-direction: column; gap: 0.4rem; }
+  .field.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  input, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 0.7rem 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, textarea:focus { border-color: var(--gold); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  /* Stars */
+  .star-row { display: flex; gap: 0.3rem; margin-top: 0.2rem; }
+
+  .star {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: var(--border);
+    transition: color 0.15s, transform 0.15s;
+    user-select: none;
+    line-height: 1;
+  }
+
+  .star:hover, .star.active { color: var(--gold); }
+  .star:hover { transform: scale(1.2); }
+
+  .rating-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 0.3rem;
+    min-height: 1em;
+  }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 0.8rem;
+    flex-wrap: wrap;
+    margin-top: 0.5rem;
+  }
+
+  .btn {
+    border: none;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.85rem 2rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s, opacity 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .btn-primary { background: var(--gold); color: #000; }
+  .btn-primary:hover:not(:disabled) { background: var(--cream); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+  }
+  .btn-outline:hover:not(:disabled) {
+    background: rgba(201,168,76,0.08);
+    border-color: var(--gold);
+  }
+
+  .spin { display: inline-block; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* List */
+  .list-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+
+  .list-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+  }
+
+  .count-badge {
+    font-size: 0.65rem;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    border: 1px solid var(--gold-dim);
+    padding: 0.2rem 0.6rem;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 0;
+    color: var(--muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    border: 1px dashed var(--border);
+  }
+
+  .empty-state .icon {
+    font-size: 2.5rem;
+    margin-bottom: 1rem;
+    display: block;
+    opacity: 0.4;
+  }
+
+  /* Movie Card */
+  .movie-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1.4rem 1.8rem;
+    margin-bottom: 0.8rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 1rem;
+    align-items: start;
+    animation: slideIn 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .movie-card::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 1px; width: 0;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+
+  .movie-card:hover::after { width: 100%; }
+
+  .movie-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .movie-meta {
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.6rem;
+  }
+
+  .movie-meta span { color: var(--gold); margin-right: 0.3rem; }
+
+  .movie-note {
+    font-size: 0.75rem;
+    color: #aaa;
+    line-height: 1.5;
+    font-style: italic;
+  }
+
+  .stars-display { display: flex; gap: 0.15rem; font-size: 0.9rem; white-space: nowrap; }
+  .stars-display .s { color: var(--border); }
+  .stars-display .s.on { color: var(--gold); }
+
+  .delete-btn {
+    position: absolute;
+    top: 0.8rem; right: 0.8rem;
+    background: none;
+    border: none;
+    color: var(--border);
+    cursor: pointer;
+    font-size: 0.75rem;
+    transition: color 0.2s;
+    padding: 0.2rem;
+    line-height: 1;
+  }
+
+  .delete-btn:hover { color: var(--red); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 2rem; left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    padding: 0.7rem 1.5rem;
+    opacity: 0;
+    transition: opacity 0.3s, transform 0.3s;
+    pointer-events: none;
+    z-index: 999;
+    text-transform: uppercase;
+  }
+
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.success { background: var(--gold); color: #000; }
+  .toast.error { background: var(--red); color: #fff; }
+
+  #listSection { display: none; }
+  #listSection.visible { display: block; }
+
+  @media (max-width: 520px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-card { padding: 1.5rem 1.2rem; }
+    .btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <p class="eyebrow">Community Picks</p>
+    <h1>Reel <em>Talk</em></h1>
+    <p class="subtitle">Films worth watching — curated by people who know</p>
+  </header>
+
+  <!-- SETUP BANNER -->
+  <div class="config-banner" id="configBanner">
+    <strong>⚙️ Firebase Setup Required</strong>
+    Open this file and replace the placeholder values inside the <code>firebaseConfig</code> object (near the bottom of the &lt;script&gt;) with your own credentials from Firebase Console → Project Settings → Your apps → SDK setup &amp; configuration.
+    Also enable <strong>Firestore Database</strong> in your project and set your security rules to allow reads/writes.
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card">
+    <p class="form-title">Submit a recommendation</p>
+    <div class="form-grid">
+      <div class="field">
+        <label>Movie Title</label>
+        <input type="text" id="movieTitle" placeholder="e.g. Mulholland Drive">
+      </div>
+      <div class="field">
+        <label>Your Name</label>
+        <input type="text" id="recommenderName" placeholder="e.g. Sofia">
+      </div>
+      <div class="field">
+        <label>Rating</label>
+        <div class="star-row" id="starRow">
+          <span class="star" data-v="1">★</span>
+          <span class="star" data-v="2">★</span>
+          <span class="star" data-v="3">★</span>
+          <span class="star" data-v="4">★</span>
+          <span class="star" data-v="5">★</span>
+        </div>
+        <div class="rating-label" id="ratingLabel">Tap to rate</div>
+      </div>
+      <div class="field">
+        <label>Genre / Year <span style="color:var(--muted)">(optional)</span></label>
+        <input type="text" id="genreYear" placeholder="e.g. Drama, 2001">
+      </div>
+      <div class="field full">
+        <label>Why should we watch it?</label>
+        <textarea id="movieNote" placeholder="A line or two about what makes it special..."></textarea>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="submitBtn" onclick="addRecommendation()">Add Recommendation</button>
+      <button class="btn btn-outline" id="showBtn" onclick="toggleList()">
+        <span id="showIcon">◎</span>
+        <span id="showLabel">Show Movies</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- LIST -->
+  <div id="listSection">
+    <div class="list-header">
+      <p class="list-title">The List</p>
+      <span class="count-badge" id="countBadge">— picks</span>
+    </div>
+    <div id="movieList"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase via ESM CDN -->
+<script type="module">
+  import { initializeApp }    from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+  import {
+    getFirestore, collection, addDoc, getDocs,
+    deleteDoc, doc, orderBy, query, serverTimestamp
+  } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+  // ─────────────────────────────────────────────────────────
+  // 🔧 REPLACE THESE VALUES WITH YOUR FIREBASE PROJECT CONFIG
+  const firebaseConfig = {
+    apiKey:            "AIzaSyBXkFYK_faBl7B7G3FI0uUGhAAY96L3ihY",
+    authDomain:        "moviedb1-7bc33.firebaseapp.com",
+    projectId:         "moviedb1-7bc33",
+    storageBucket:     "moviedb1-7bc33.firebasestorage.app",
+    messagingSenderId: "949629493069",
+    appId:             "1:949629493069:web:eec72a04326ad9b199e104"
+  };
+  // ─────────────────────────────────────────────────────────
+
+  // Hide banner once real config is detected
+  if (firebaseConfig.apiKey !== 'YOUR_API_KEY') {
+    document.getElementById('configBanner').style.display = 'none';
+  }
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getFirestore(app);
+  const COL = 'movies';
+
+  // ── State ──────────────────────────────
+  const ratingLabels = ['','Skip it',"It's okay",'Worth watching','Really good','Absolute must-see'];
+  let currentRating = 0;
+  let listVisible   = false;
+  let isBusy        = false;
+
+  // ── Star interactions ──────────────────
+  const stars = document.querySelectorAll('.star');
+  stars.forEach(star => {
+    star.addEventListener('mouseover', () => highlight(+star.dataset.v));
+    star.addEventListener('mouseout',  () => highlight(currentRating));
+    star.addEventListener('click', () => {
+      currentRating = +star.dataset.v;
+      highlight(currentRating);
+      document.getElementById('ratingLabel').textContent = ratingLabels[currentRating];
+    });
+  });
+
+  function highlight(n) {
+    stars.forEach(s => s.classList.toggle('active', +s.dataset.v <= n));
+  }
+
+  // ── Add recommendation ─────────────────
+  window.addRecommendation = async function () {
+    const title = document.getElementById('movieTitle').value.trim();
+    const name  = document.getElementById('recommenderName').value.trim();
+    const note  = document.getElementById('movieNote').value.trim();
+    const meta  = document.getElementById('genreYear').value.trim();
+
+    if (!title) return shake('movieTitle');
+    if (!name)  return shake('recommenderName');
+    if (!currentRating) return shakeStar();
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+
+    try {
+      await addDoc(collection(db, COL), {
+        title, name, rating: currentRating, note, meta,
+        createdAt: serverTimestamp()
+      });
+      resetForm();
+      showToast('Added to the list', 'success');
+      if (listVisible) await loadMovies();
+    } catch (err) {
+      console.error(err);
+      showToast('Save failed — check your Firebase config', 'error');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Add Recommendation';
+    }
+  };
+
+  // ── Toggle list ────────────────────────
+  window.toggleList = async function () {
+    if (isBusy) return;
+
+    const section = document.getElementById('listSection');
+
+    if (listVisible) {
+      section.classList.remove('visible');
+      listVisible = false;
+      setShowBtn('◎', 'Show Movies', false);
+      return;
+    }
+
+    await loadMovies();
+  };
+
+  async function loadMovies() {
+    isBusy = true;
+    setShowBtn('↻', 'Loading…', true);
+
+    try {
+      const snap   = await getDocs(query(collection(db, COL), orderBy('createdAt', 'desc')));
+      const movies = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      renderList(movies);
+      document.getElementById('listSection').classList.add('visible');
+      listVisible = true;
+      setShowBtn('◎', 'Hide Movies', false);
+    } catch (err) {
+      console.error(err);
+      showToast('Could not load movies — check Firebase config & rules', 'error');
+      setShowBtn('◎', 'Show Movies', false);
+    } finally {
+      isBusy = false;
+    }
+  }
+
+  function setShowBtn(icon, label, spinning) {
+    const iconEl  = document.getElementById('showIcon');
+    const labelEl = document.getElementById('showLabel');
+    const btn     = document.getElementById('showBtn');
+    iconEl.textContent  = icon;
+    iconEl.className    = spinning ? 'spin' : '';
+    labelEl.textContent = label;
+    btn.disabled        = spinning;
+  }
+
+  // ── Delete ─────────────────────────────
+  window.deleteMovie = async function (id) {
+    try {
+      await deleteDoc(doc(db, COL, id));
+      showToast('Removed', 'success');
+      if (listVisible) await loadMovies();
+    } catch (err) {
+      console.error(err);
+      showToast('Could not delete — check Firestore rules', 'error');
+    }
+  };
+
+  // ── Render ─────────────────────────────
+  function renderList(movies) {
+    const list = document.getElementById('movieList');
+    document.getElementById('countBadge').textContent =
+      `${movies.length} pick${movies.length !== 1 ? 's' : ''}`;
+
+    if (!movies.length) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <span class="icon">🎬</span>
+          No picks yet — be the first to recommend something.
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = movies.map(m => `
+      <div class="movie-card">
+        <div>
+          <div class="movie-title">${esc(m.title)}</div>
+          <div class="movie-meta">
+            <span>by</span>${esc(m.name)}${m.meta ? ` &nbsp;·&nbsp; ${esc(m.meta)}` : ''}
+          </div>
+          ${m.note ? `<div class="movie-note">"${esc(m.note)}"</div>` : ''}
+        </div>
+        <div class="stars-display">${starsHTML(m.rating)}</div>
+        <button class="delete-btn" onclick="deleteMovie('${m.id}')" title="Remove">✕</button>
+      </div>
+    `).join('');
+  }
+
+  // ── Helpers ────────────────────────────
+  function starsHTML(n) {
+    return Array.from({length:5}, (_,i) =>
+      `<span class="s${i < n ? ' on' : ''}">★</span>`
+    ).join('');
+  }
+
+  function esc(str = '') {
+    return str
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  function shake(id) {
+    const el = document.getElementById(id);
+    el.style.borderColor = '#c0392b';
+    setTimeout(() => el.style.borderColor = '', 1200);
+  }
+
+  function shakeStar() {
+    const lbl = document.getElementById('ratingLabel');
+    lbl.textContent = '← Please pick a rating';
+    lbl.style.color = '#c0392b';
+    setTimeout(() => {
+      lbl.style.color   = '';
+      lbl.textContent   = currentRating ? ratingLabels[currentRating] : 'Tap to rate';
+    }, 1500);
+  }
+
+  function resetForm() {
+    ['movieTitle','recommenderName','movieNote','genreYear']
+      .forEach(id => document.getElementById(id).value = '');
+    currentRating = 0;
+    highlight(0);
+    document.getElementById('ratingLabel').textContent = 'Tap to rate';
+  }
+
+  function showToast(msg, type = 'success') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className   = `toast ${type} show`;
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
